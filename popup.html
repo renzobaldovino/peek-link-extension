@@ -1,0 +1,350 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Peek Settings</title>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --bg: #131318;
+      --surface: #1c1c23;
+      --border: rgba(255,255,255,0.08);
+      --text: rgba(255,255,255,0.85);
+      --muted: rgba(255,255,255,0.38);
+      --accent: #7c6aff;
+      --accent-hover: #9282ff;
+      --danger: #ff5f57;
+      --green: #28c840;
+      --yellow: #ffbd2e;
+      --radius: 10px;
+    }
+
+    body {
+      width: 320px;
+      background: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+      font-size: 13px;
+      line-height: 1.5;
+      padding-bottom: 8px;
+    }
+
+    /* Header */
+    .header {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 16px 16px 12px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .header-icon {
+      width: 28px;
+      height: 28px;
+      background: linear-gradient(135deg, #7c6aff, #a78bff);
+      border-radius: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .header-icon svg {
+      width: 15px;
+      height: 15px;
+      stroke: #fff;
+      stroke-width: 2;
+      fill: none;
+    }
+
+    .header-text h1 {
+      font-size: 14px;
+      font-weight: 600;
+      letter-spacing: -0.01em;
+    }
+
+    .header-text p {
+      font-size: 11px;
+      color: var(--muted);
+    }
+
+    /* Sections */
+    .section {
+      padding: 12px 16px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .section-label {
+      font-size: 10.5px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--muted);
+      margin-bottom: 10px;
+    }
+
+    /* Toggle row */
+    .toggle-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .toggle-info strong {
+      display: block;
+      font-size: 13px;
+      font-weight: 500;
+    }
+
+    .toggle-info span {
+      font-size: 11px;
+      color: var(--muted);
+    }
+
+    /* Custom toggle */
+    .toggle {
+      position: relative;
+      width: 38px;
+      height: 22px;
+      flex-shrink: 0;
+    }
+
+    .toggle input {
+      opacity: 0;
+      width: 0;
+      height: 0;
+      position: absolute;
+    }
+
+    .toggle-track {
+      position: absolute;
+      inset: 0;
+      background: rgba(255,255,255,0.1);
+      border-radius: 11px;
+      cursor: pointer;
+      transition: background 0.2s ease;
+    }
+
+    .toggle-thumb {
+      position: absolute;
+      top: 3px;
+      left: 3px;
+      width: 16px;
+      height: 16px;
+      background: #fff;
+      border-radius: 50%;
+      transition: transform 0.2s ease, box-shadow 0.2s ease;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.4);
+    }
+
+    .toggle input:checked ~ .toggle-track {
+      background: var(--accent);
+    }
+
+    .toggle input:checked ~ .toggle-thumb {
+      transform: translateX(16px);
+    }
+
+    /* Hint badge */
+    .hint {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      background: rgba(255,255,255,0.05);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 5px 10px;
+      font-size: 11.5px;
+      color: var(--muted);
+      margin-bottom: 2px;
+      width: 100%;
+    }
+
+    .hint kbd {
+      background: rgba(255,255,255,0.1);
+      border: 1px solid rgba(255,255,255,0.12);
+      border-radius: 4px;
+      padding: 1px 5px;
+      font-size: 10px;
+      font-family: inherit;
+      color: var(--text);
+    }
+
+    /* URL list */
+    .url-list {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      max-height: 140px;
+      overflow-y: auto;
+      margin-bottom: 8px;
+    }
+
+    .url-list::-webkit-scrollbar { width: 4px; }
+    .url-list::-webkit-scrollbar-track { background: transparent; }
+    .url-list::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.1); border-radius: 2px; }
+
+    .url-item {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 7px;
+      padding: 6px 8px;
+      font-size: 11.5px;
+    }
+
+    .url-item span {
+      flex: 1;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      color: rgba(255,255,255,0.6);
+    }
+
+    .url-remove {
+      background: none;
+      border: none;
+      cursor: pointer;
+      color: var(--muted);
+      padding: 1px;
+      border-radius: 4px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: color 0.15s;
+      flex-shrink: 0;
+    }
+
+    .url-remove:hover { color: var(--danger); }
+    .url-remove svg { width: 12px; height: 12px; stroke: currentColor; stroke-width: 2; fill: none; }
+
+    .empty-state {
+      text-align: center;
+      color: var(--muted);
+      font-size: 11.5px;
+      padding: 12px 0;
+    }
+
+    /* Add URL row */
+    .add-url-row {
+      display: flex;
+      gap: 6px;
+    }
+
+    .add-url-row input {
+      flex: 1;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 7px;
+      padding: 6px 10px;
+      font-size: 12px;
+      color: var(--text);
+      outline: none;
+      transition: border-color 0.15s;
+    }
+
+    .add-url-row input::placeholder { color: var(--muted); }
+    .add-url-row input:focus { border-color: var(--accent); }
+
+    .add-url-row button {
+      background: var(--accent);
+      color: #fff;
+      border: none;
+      border-radius: 7px;
+      padding: 6px 12px;
+      font-size: 12px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: background 0.15s, transform 0.1s;
+      white-space: nowrap;
+    }
+
+    .add-url-row button:hover { background: var(--accent-hover); }
+    .add-url-row button:active { transform: scale(0.97); }
+
+    /* Footer */
+    .footer {
+      padding: 10px 16px 4px;
+      font-size: 11px;
+      color: var(--muted);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .footer a {
+      color: var(--accent);
+      text-decoration: none;
+    }
+
+    .status-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: var(--green);
+      flex-shrink: 0;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="header">
+    <div class="header-icon">
+      <svg viewBox="0 0 16 16"><rect x="2" y="3" width="12" height="10" rx="2"/><line x1="2" y1="6" x2="14" y2="6"/><circle cx="4.5" cy="4.5" r=".7" fill="white" stroke="none"/><circle cx="6.5" cy="4.5" r=".7" fill="white" stroke="none"/></svg>
+    </div>
+    <div class="header-text">
+      <h1>Peek</h1>
+      <p>Open links in a floating overlay</p>
+    </div>
+  </div>
+
+  <div class="section">
+    <div class="section-label">Trigger</div>
+    <div class="hint" id="peek-hint">
+      <kbd id="peek-key">⌥ Option</kbd> + click any link to peek
+    </div>
+    <script>
+      // Show Alt on Windows/Linux, Option on Mac
+      const isMac = navigator.platform.toUpperCase().includes("MAC");
+      document.getElementById("peek-key").textContent = isMac ? "⌥ Option" : "Alt";
+    </script>
+  </div>
+
+  <div class="section">
+    <div class="section-label">Behavior</div>
+    <div class="toggle-row">
+      <div class="toggle-info">
+        <strong>Always Peek</strong>
+        <span>Every link click opens as overlay</span>
+      </div>
+      <label class="toggle">
+        <input type="checkbox" id="always-peek" />
+        <div class="toggle-track"></div>
+        <div class="toggle-thumb"></div>
+      </label>
+    </div>
+  </div>
+
+  <div class="section">
+    <div class="section-label">Pinned URL Patterns</div>
+    <div class="url-list" id="url-list">
+      <div class="empty-state">No patterns yet. Supports wildcards like <code>*.example.com/*</code></div>
+    </div>
+    <div class="add-url-row">
+      <input type="text" id="url-input" placeholder="e.g. drive.google.com/*" />
+      <button id="add-url">Add</button>
+    </div>
+  </div>
+
+  <div class="footer">
+    <div class="status-dot"></div>
+    Active on all pages
+  </div>
+
+  <script src="popup.js"></script>
+</body>
+</html>
